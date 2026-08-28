@@ -584,8 +584,9 @@ function goBackToMenu() {
 
   // Switch visible screens
   document.getElementById('screen-game').classList.remove('active');
+  document.getElementById('screen-capital-study').classList.remove('active');
   document.getElementById('screen-mode').classList.add('active');
-  
+
   // Clean up any flashing target map animations
   document.querySelectorAll('.prefecture').forEach(el => {
     el.classList.remove('quiz-target', 'correct-blink', 'wrong-blink', 'dimmed', 'inspected', 'region-hint');
@@ -595,6 +596,52 @@ function goBackToMenu() {
   updateMascot('mascot-menu', null, 'happy', null);
 
   renderMainMenuStats();
+}
+
+// -------------------------------------------------------------
+// Capital Study page (review prefectures whose capital ≠ name)
+// -------------------------------------------------------------
+// A prefecture's capital "differs" when it isn't just the name minus its
+// 都/道/府/県 suffix (e.g. 愛知県→名古屋, 北海道→札幌, 埼玉県→さいたま).
+function stripPrefSuffix(name) {
+  return name.replace(/[都道府県]$/, '');
+}
+function getDifferentCapitals() {
+  return Object.keys(PREFECTURES)
+    .map(Number).sort((a, b) => a - b).map(String)
+    .map(code => Object.assign({ code }, PREFECTURES[code]))
+    .filter(p => stripPrefSuffix(p.name) !== p.capital);
+}
+
+function renderCapitalStudy() {
+  const grid = document.getElementById('capital-study-grid');
+  grid.innerHTML = '';
+  getDifferentCapitals().forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'study-card';
+    card.innerHTML =
+      `<span class="study-pref">${getRubyHtml(p.name, p.kana)}</span>` +
+      `<span class="study-arrow">➜</span>` +
+      `<span class="study-capital">${getRubyHtml(p.capital, p.capitalKana)}</span>`;
+    grid.appendChild(card);
+  });
+}
+
+// Show the study page (entered from the 県庁所在地 quiz card)
+function showCapitalStudy() {
+  SoundSynth.init();
+  document.getElementById('screen-mode').classList.remove('active');
+  document.getElementById('screen-game').classList.remove('active');
+  document.getElementById('screen-capital-study').classList.add('active');
+  renderCapitalStudy();
+  window.scrollTo(0, 0);
+  VoiceSpeech.speak("県の名前と ちがう 県庁所在地を おぼえてね！");
+}
+
+// Proceed from the study page into the actual capital quiz
+function startCapitalQuiz() {
+  document.getElementById('screen-capital-study').classList.remove('active');
+  selectMode('quiz-c');
 }
 
 // -------------------------------------------------------------

@@ -93,11 +93,11 @@
           </div>
 
           <!-- Quiz Mode C -->
-          <div class="mode-card card-quiz-c" onclick="selectMode('quiz-c')">
+          <div class="mode-card card-quiz-c" onclick="showCapitalStudy()">
             <div class="card-icon">👑</div>
             <h3>「けんちょうしょざいち」クイズ</h3>
-            <p>光っている県（けん）の県庁所在地（けんちょうしょざいち）はどれかな？4つのなかから選んでね！</p>
-            <span class="card-btn">スタート！</span>
+            <p>県名（けんめい）と ちがう 県庁所在地（けんちょうしょざいち）を かくにん してから ちょうせん！</p>
+            <span class="card-btn">まなぶ＆スタート！</span>
           </div>
         </div>
 
@@ -118,6 +118,31 @@
             <!-- Medals for clearing regions will be rendered here -->
           </div>
           <p class="medal-hint">🔒 その ちほうの クイズで <b>ぜんもん せいかい</b> すると メダルが もらえるよ！</p>
+        </div>
+      </section>
+
+      <!-- Capital Study screen (review the tricky capitals before the quiz) -->
+      <section id="screen-capital-study" class="screen">
+        <div class="study-topbar">
+          <button class="back-btn" onclick="goBackToMenu()">🏠 もどる</button>
+        </div>
+        <div class="study-hero glass-panel">
+          <div class="mascot-quiz-container">
+            <div class="mascot-img-wrapper-medium">
+              <img src="images/mascot_normal.png" alt="しゃちお" class="mascot-img float-animation">
+            </div>
+            <div class="mascot-bubble bubble-left">
+              <p>県名（けんめい）と 県庁所在地（けんちょうしょざいち）が <b>ちがう</b> のは、この <b>19県</b> だけ！<br>ここを おぼえれば クイズは バッチリだよ🐳</p>
+            </div>
+          </div>
+          <h2 class="study-title">👑 おぼえよう！県名と ちがう 県庁所在地</h2>
+        </div>
+        <div class="study-grid" id="capital-study-grid">
+          <!-- Cards rendered by JS -->
+        </div>
+        <div class="study-actions">
+          <button class="action-btn-primary" onclick="startCapitalQuiz()">おぼえた！クイズスタート！</button>
+          <button class="action-btn-secondary" onclick="goBackToMenu()">メニューにもどる</button>
         </div>
       </section>
 
