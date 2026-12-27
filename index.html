@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>にほんちずクイズ - たのしく都道府県をおぼえよう！</title>
+  <title>日本地図クイズ - 楽しく都道府県を覚えよう！</title>
   <!-- Google Fonts: Rounded Mplus 1c & Outfit for modern, cute typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="ちずクイズ">
+  <meta name="apple-mobile-web-app-title" content="地図クイズ">
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -33,19 +33,19 @@
 
     <header class="app-header">
       <div class="header-content">
-        <h1 class="app-title"><span class="title-jp">🗺️ にほんちずクイズ</span><span class="title-sub">Let's Learn Japan Map!</span></h1>
+        <h1 class="app-title"><span class="title-jp">🗺️ 日本地図クイズ</span><span class="title-sub">Let's Learn Japan Map!</span></h1>
         <div class="header-controls">
           <!-- Ruby (Furigana) switcher -->
-          <button id="btn-toggle-ruby" class="control-btn" title="ふりがな を 切り替える">
+          <button id="btn-toggle-ruby" class="control-btn" title="ふりがなを切りかえる">
             <span class="icon">✨</span><span class="btn-text">ふりがな: ON</span>
           </button>
           <!-- Sound switch -->
-          <button id="btn-toggle-sound" class="control-btn" title="おと を 切り替える">
-            <span class="icon">🔊</span><span class="btn-text">おと: ON</span>
+          <button id="btn-toggle-sound" class="control-btn" title="音を切りかえる">
+            <span class="icon">🔊</span><span class="btn-text">音: ON</span>
           </button>
           <!-- Voice speech switch -->
-          <button id="btn-toggle-voice" class="control-btn" title="こえ で よみあげる">
-            <span class="icon">🗣️</span><span class="btn-text">こえ: ON</span>
+          <button id="btn-toggle-voice" class="control-btn" title="声で読み上げる">
+            <span class="icon">🗣️</span><span class="btn-text">声: ON</span>
           </button>
         </div>
       </div>
@@ -57,22 +57,19 @@
         <div class="hero-section">
           <div class="mascot-welcome-container">
             <div class="mascot-img-wrapper">
-              <img id="mascot-menu" src="images/mascot_happy.png" alt="しゃちお" class="mascot-img float-animation">
-            </div>
-            <div class="mascot-bubble bubble-bottom">
-              <p>こんにちは！ぼく「しゃちお」！🐳✨<br>いっしょに日本地図（にほんちず）をたのしく冒険（ぼうけん）しよう！</p>
+              <img id="mascot-menu" src="images/shachi2.png" alt="しゃちお" class="mascot-img float-animation">
             </div>
           </div>
-          <h2>たのしく 日本地図（にほんちず）を おぼえよう！</h2>
-          <p>すきな モード を えらんでね。ぜんぶ クリア できるかな？</p>
+          <h2>楽しく日本地図を覚えよう！</h2>
+          <p>好きなモードを選んでね。全部クリアできるかな？</p>
         </div>
         
         <div class="mode-cards">
           <!-- Learn Mode -->
           <div class="mode-card card-learn" onclick="selectMode('learn')">
             <div class="card-icon">🔍</div>
-            <h3>ちずをみる（しらべる）</h3>
-            <p>日本地図を自由にクリックして、県の名前や特産品（とくさんひん）を調べよう！</p>
+            <h3>地図を見る（調べる）</h3>
+            <p>日本地図を自由にクリックして、県の名前や特産品を調べよう！</p>
             <span class="card-btn">スタート！</span>
           </div>
 
@@ -88,36 +85,41 @@
           <div class="mode-card card-quiz-b" onclick="selectMode('quiz-b')">
             <div class="card-icon">❓</div>
             <h3>「ここは何県？」クイズ</h3>
-            <p>光っている県はなんという名前かな？4つのなかから選んでね！</p>
+            <p>光っている県はなんという名前かな？4つの中から選んでね！</p>
             <span class="card-btn">スタート！</span>
           </div>
 
           <!-- Quiz Mode C -->
           <div class="mode-card card-quiz-c" onclick="showCapitalStudy()">
             <div class="card-icon">👑</div>
-            <h3>「けんちょうしょざいち」クイズ</h3>
-            <p>県名（けんめい）と ちがう 県庁所在地（けんちょうしょざいち）を かくにん してから ちょうせん！</p>
-            <span class="card-btn">まなぶ＆スタート！</span>
+            <h3>「<ruby>県庁所在地<rt>けんちょうしょざいち</rt></ruby>」クイズ</h3>
+            <p>県名とちがう<ruby>県庁所在地<rt>けんちょうしょざいち</rt></ruby>をかくにんしてからちょうせん！</p>
+            <span class="card-btn">学ぶ＆スタート！</span>
           </div>
         </div>
 
         <!-- Progress Overview -->
         <div class="progress-overview-container glass-panel">
-          <h3>🏆 キミの がんばりメーター</h3>
+          <h3>🏆 キミのがんばりメーター</h3>
           <div class="overview-stats">
             <div class="stat-item">
-              <span class="stat-label">しらべた数</span>
+              <span class="stat-label">調べた数</span>
               <span id="stat-learned-count" class="stat-val">0 / 47</span>
             </div>
             <div class="stat-item">
-              <span class="stat-label">さいきんのクイズ せいかい数</span>
+              <span class="stat-label">最近のクイズ <ruby>正解<rt>せいかい</rt></ruby>数</span>
               <span id="stat-high-score" class="stat-val">まだ</span>
             </div>
           </div>
           <div class="medal-cabinet" id="medal-cabinet">
             <!-- Medals for clearing regions will be rendered here -->
           </div>
-          <p class="medal-hint">🔒 その ちほうの クイズで <b>ぜんもん せいかい</b> すると メダルが もらえるよ！</p>
+          <p class="medal-hint">🔒 その地方のクイズで<b>全問<ruby>正解<rt>せいかい</rt></ruby></b>するとメダルがもらえるよ！</p>
+        </div>
+        <div class="voice-panel glass-panel">
+          <label for="voice-select">🗣️ 読み上げの声</label>
+          <select id="voice-select"></select>
+          <button id="btn-voice-test" class="control-btn">ためしに聞く</button>
         </div>
       </section>
 
@@ -129,19 +131,19 @@
         <div class="study-hero glass-panel">
           <div class="mascot-quiz-container">
             <div class="mascot-img-wrapper-medium">
-              <img src="images/mascot_normal.png" alt="しゃちお" class="mascot-img float-animation">
+              <img src="images/shachi2.png" alt="しゃちお" class="mascot-img float-animation">
             </div>
             <div class="mascot-bubble bubble-left">
-              <p>県名（けんめい）と 県庁所在地（けんちょうしょざいち）が <b>ちがう</b> のは、この <b>19県</b> だけ！<br>ここを おぼえれば クイズは バッチリだよ🐳</p>
+              <p>県名と<ruby>県庁所在地<rt>けんちょうしょざいち</rt></ruby>が<b>ちがう</b>のは、この<b>19</b>の都道府県だけ！<br>ここを覚えればクイズはバッチリだよ🐳</p>
             </div>
           </div>
-          <h2 class="study-title">👑 おぼえよう！県名と ちがう 県庁所在地</h2>
+          <h2 class="study-title">👑 覚えよう！県名とちがう<ruby>県庁所在地<rt>けんちょうしょざいち</rt></ruby></h2>
         </div>
         <div class="study-grid" id="capital-study-grid">
           <!-- Cards rendered by JS -->
         </div>
         <div class="study-actions">
-          <button class="action-btn-primary" onclick="startCapitalQuiz()">おぼえた！クイズスタート！</button>
+          <button class="action-btn-primary" onclick="startCapitalQuiz()">覚えた！クイズスタート！</button>
           <button class="action-btn-secondary" onclick="goBackToMenu()">メニューにもどる</button>
         </div>
       </section>
@@ -154,15 +156,15 @@
             <div class="map-header">
               <button class="back-btn" onclick="goBackToMenu()">🏠 もどる</button>
               <div class="region-selector-wrapper">
-                <label for="select-region">あそぶ ちほう：</label>
+                <label for="select-region">遊ぶ地方：</label>
                 <select id="select-region" onchange="changeRegion(this.value)">
-                  <option value="all">にほんぜんこく (47)</option>
-                  <option value="hokkaido-tohoku">ほっかいどう・とうほく (7)</option>
-                  <option value="kanto">かんとう (7)</option>
-                  <option value="chubu">ちゅうぶ (9)</option>
-                  <option value="kinki">かんさい (7)</option>
-                  <option value="chugoku-shikoku">ちゅうごく・しこく (9)</option>
-                  <option value="kyushu-okinawa">きゅうしゅう・おきなわ (8)</option>
+                  <option value="all">日本全国 (47)</option>
+                  <option value="hokkaido-tohoku">北海道・東北 (7)</option>
+                  <option value="kanto">関東 (7)</option>
+                  <option value="chubu">中部 (9)</option>
+                  <option value="kinki">関西 (7)</option>
+                  <option value="chugoku-shikoku">中国・四国 (9)</option>
+                  <option value="kyushu-okinawa">九州・沖縄 (8)</option>
                 </select>
               </div>
             </div>
@@ -171,16 +173,16 @@
             <div id="quiz-status-bar" class="quiz-status-bar">
               <div class="quiz-mascot-row">
                 <div class="mascot-status-wrapper">
-                  <img id="mascot-status" src="images/mascot_happy.png" alt="しゃちお" class="mascot-img-status">
+                  <img id="mascot-status" src="images/shachi2.png" alt="しゃちお" class="mascot-img-status">
                 </div>
                 <div class="quiz-question-box">
-                  <span class="quiz-q-badge">おだい</span>
-                  <h3 id="quiz-question-text">ここに問題が表示されるよ</h3>
+                  <span class="quiz-q-badge">お題</span>
+                  <h3 id="quiz-question-text">ここに問題が出るよ</h3>
                 </div>
               </div>
               <div class="quiz-progress-wrapper">
                 <div class="quiz-score-indicator">
-                  せいかい: <span id="quiz-score-correct">0</span> / <span id="quiz-total-questions">0</span>
+                  <ruby>正解<rt>せいかい</rt></ruby>: <span id="quiz-score-correct">0</span> / <span id="quiz-total-questions">0</span>
                 </div>
                 <div class="quiz-progressbar">
                   <div id="quiz-progress-fill" class="quiz-progress-fill" style="width: 0%"></div>
@@ -464,37 +466,37 @@
             <div id="panel-info" class="sidebar-card glass-panel active">
               <div class="info-empty-state">
                 <div class="mascot-img-wrapper">
-                  <img id="mascot-learn-empty" src="images/mascot_happy.png" alt="しゃちお" class="mascot-img float-animation">
+                  <img id="mascot-learn-empty" src="images/shachi2.png" alt="しゃちお" class="mascot-img float-animation">
                 </div>
                 <div class="mascot-bubble bubble-bottom">
-                  <p>日本地図（にほんちず）をクリックしてみてね！<br>都道府県（とどうふけん）のひみつを教えるよ！💡</p>
+                  <p>日本地図をクリックしてみてね！<br>都道府県のひみつを教えるよ！💡</p>
                 </div>
-                <h3>ちずを クリック してね！</h3>
+                <h3>地図をクリックしてね！</h3>
               </div>
               <div class="info-content-state" style="display: none;">
                 <div class="info-header">
-                  <span id="info-prefecture-region" class="region-badge">ちほうめい</span>
+                  <span id="info-prefecture-region" class="region-badge">地方名</span>
                   <div class="info-title-row">
                     <h2 id="info-prefecture-name">都道府県名</h2>
                     <button id="btn-mark-learned" class="learn-check-btn">
-                      <span class="checkbox">⬜</span> <span class="lbl">おぼえた！</span>
+                      <span class="checkbox">⬜</span> <span class="lbl">覚えた！</span>
                     </button>
                   </div>
                   <div id="info-prefecture-capital-row">
-                    県庁所在地（けんちょうしょざいち）: <strong id="info-prefecture-capital">札幌市</strong>
+                    <ruby>県庁所在地<rt>けんちょうしょざいち</rt></ruby>: <strong id="info-prefecture-capital"></strong>
                   </div>
                 </div>
                 <div class="info-body">
-                  <div class="info-illustration">💡 とくちょう</div>
-                  <p id="info-prefecture-desc" class="prefecture-description">ここに解説が入るよ。</p>
+                  <div class="info-illustration">💡 特色</div>
+                  <p id="info-prefecture-desc" class="prefecture-description">ここに説明が入るよ。</p>
                   
                   <!-- Mascot hint block -->
                   <div class="mascot-learn-hint-container">
                     <div class="mascot-img-wrapper-small">
-                      <img id="mascot-learn-hint" src="images/mascot_happy.png" alt="しゃちお" class="mascot-img-small">
+                      <img id="mascot-learn-hint" src="images/shachi2.png" alt="しゃちお" class="mascot-img-small">
                     </div>
                     <div class="mascot-bubble-small">
-                      <p id="mascot-learn-text">おぼえたら「おぼえた！」ボタンをおしてね！</p>
+                      <p id="mascot-learn-text">覚えたら「覚えた！」ボタンをおしてね！</p>
                     </div>
                   </div>
                 </div>
@@ -506,18 +508,18 @@
               <div class="quiz-choices-header">
                 <div class="mascot-quiz-container">
                   <div class="mascot-img-wrapper-medium">
-                    <img id="mascot-quiz-b" src="images/mascot_happy.png" alt="しゃちお" class="mascot-img float-animation">
+                    <img id="mascot-quiz-b" src="images/shachi2.png" alt="しゃちお" class="mascot-img float-animation">
                   </div>
                   <div class="mascot-bubble bubble-left">
-                    <p id="mascot-quiz-b-text">光（ひか）っている県（けん）の名前はなあに？下の4つからえらんでね！🐳</p>
+                    <p id="mascot-quiz-b-text">光っている県の名前はなあに？下の4つから選んでね！🐳</p>
                   </div>
                 </div>
               </div>
               <div class="quiz-choices-grid">
-                <button class="choice-btn" onclick="submitChoice(0)">選択肢1</button>
-                <button class="choice-btn" onclick="submitChoice(1)">選択肢2</button>
-                <button class="choice-btn" onclick="submitChoice(2)">選択肢3</button>
-                <button class="choice-btn" onclick="submitChoice(3)">選択肢4</button>
+                <button class="choice-btn" onclick="submitChoice(0)">1</button>
+                <button class="choice-btn" onclick="submitChoice(1)">2</button>
+                <button class="choice-btn" onclick="submitChoice(2)">3</button>
+                <button class="choice-btn" onclick="submitChoice(3)">4</button>
               </div>
             </div>
 
@@ -526,23 +528,23 @@
               <div class="quiz-result-header">
                 <div class="mascot-result-container">
                   <div class="mascot-img-wrapper">
-                    <img id="mascot-result" src="images/mascot_happy.png" alt="しゃちお" class="mascot-img float-animation">
+                    <img id="mascot-result" src="images/shachi2.png" alt="しゃちお" class="mascot-img float-animation">
                   </div>
                   <div class="mascot-bubble bubble-bottom">
                     <p id="mascot-result-text">おつかれさま！がんばったね！🐳✨</p>
                   </div>
                 </div>
                 <span class="result-badge">🎉 クリア！</span>
-                <h2 id="quiz-result-title">たいへんよくできました！</h2>
+                <h2 id="quiz-result-title">大変よくできました！</h2>
                 <div class="result-score-big">
                   <span id="quiz-result-score">10 / 10</span>
                 </div>
               </div>
               <div class="quiz-result-body">
-                <p id="quiz-result-message">全問正解だよ！すごいね！ちずマスターだ！</p>
+                <p id="quiz-result-message">全問<ruby>正解<rt>せいかい</rt></ruby>だよ！すごいね！地図マスターだ！</p>
                 <div class="medal-reward" id="quiz-medal-reward"></div>
-                <button class="action-btn-primary" onclick="restartQuiz()">もういちど あそぶ</button>
-                <button class="action-btn-secondary" onclick="goBackToMenu()">メニューに もどる</button>
+                <button class="action-btn-primary" onclick="restartQuiz()">もう一度遊ぶ</button>
+                <button class="action-btn-secondary" onclick="goBackToMenu()">メニューにもどる</button>
               </div>
             </div>
           </div>
@@ -552,7 +554,7 @@
 
     <!-- Popup / Modal for sound initial state (optional, Web Audio activation requires user interaction) -->
     <div id="sound-toast" class="sound-toast">
-      🔊 音声と効果音がオンになりました！
+      🔊 音声と<ruby>効果音<rt>こうかおん</rt></ruby>がオンになりました！
     </div>
 
     <!-- Canvas for celebration confetti -->

@@ -1,7 +1,7 @@
 {
-  "name": "にほんちずクイズ",
-  "short_name": "ちずクイズ",
-  "description": "たのしく日本地図（都道府県）をおぼえよう！",
+  "name": "日本地図クイズ",
+  "short_name": "地図クイズ",
+  "description": "楽しく日本地図（都道府県）を覚えよう！",
   "lang": "ja",
   "dir": "auto",
   "start_url": "./index.html",

@@ -8,77 +8,66 @@ const rubyStyle = document.createElement('style');
 rubyStyle.innerHTML = "body.ruby-off rt { display: none !important; }";
 document.head.appendChild(rubyStyle);
 
-// Preload mascot images to prevent flickering on emotion changes
-const mascotImages = [
-  'images/mascot_happy.png',
-  'images/mascot_normal.png',
-  'images/mascot_sad.png',
-  'images/mascot_success.png'
-];
-mascotImages.forEach(src => {
-  const img = new Image();
-  img.src = src;
-});
-
 // 47 Japanese Prefectures Complete Database for Children
+// 小学4年生までに習う漢字はそのまま書き、習わない漢字をふくむ語だけ [漢字|よみ] と書いてふりがなをつける。
 const PREFECTURES = {
-  "1": { name: "北海道", kana: "ほっかいどう", capital: "札幌", capitalKana: "さっぽろ", region: "hokkaido-tohoku", info: "日本（にほん）で いちばん 広い（ひろい）ところだよ。おいしい じゃがいもや メロン、ソフトクリーム、カニや サケがたくさん とれるよ！" },
-  "2": { name: "青森県", kana: "あおもりけん", capital: "青森", capitalKana: "あおもり", region: "hokkaido-tohoku", info: "りんごの しゅうかく量が 日本一（にほんいち）！夏（なつ）の 大きな（おおきな）「ねぶたまつり」には、たくさんの 人（ひと）が あつまるよ。" },
-  "3": { name: "岩手県", kana: "いわてけん", capital: "盛岡", capitalKana: "もりおか", region: "hokkaido-tohoku", info: "２番目（にばんめ）に 広い（ひろい）県（けん）だよ。「わんこそば」という、おわんに おそばを つぎつぎに いれて 食べる（たべる）名物（めいぶつ）があるよ。" },
-  "4": { name: "宮城県", kana: "みやぎけん", capital: "仙台", capitalKana: "せんだい", region: "hokkaido-tohoku", info: "「ずんだもち」や「牛タン（ぎゅうたん）」が おいしいよ。むかしの 武士（ぶし）「伊達政宗（だてまさむね）」が つくった 仙台の まちが 有名（ゆうめい）だよ。" },
-  "5": { name: "秋田県", kana: "あきたけん", capital: "秋田", capitalKana: "あきた", region: "hokkaido-tohoku", info: "おいしい お米（おこめ）「あきたこまち」が とれるよ。もふもふして 可愛い（かわいい）「秋田犬（あきたけん）」や、お面（おめん）をかぶった「なまはげ」が 有名（ゆうめい）だよ。" },
-  "6": { name: "山形県", kana: "やまがたけん", capital: "山形", capitalKana: "やまがた", region: "hokkaido-tohoku", info: "くだものの「さくらんぼ」の しゅうかく量が 日本一（にほんいち）！将棋（しょうぎ）の コマを いっぱい つくっている まちもあるよ。" },
-  "7": { name: "福島県", kana: "ふくしまけん", capital: "福島", capitalKana: "ふくしま", region: "hokkaido-tohoku", info: "あまくて ジューシーな「モモ」や「ナシ」がたくさん とれるよ。木（き）で つくられた 赤い（あかい）ウシのおもちゃ「赤べこ（あかべこ）」が 有名（ゆうめい）だよ。" },
-  "8": { name: "茨城県", kana: "いばらきけん", capital: "水戸", capitalKana: "みと", region: "kanto", info: "ねばねばして おいしい「納豆（なっとう）」や、あまい「メロン」が 有名（ゆうめい）！宇宙（うちゅう）について 研究（けんきゅう）する 科学（かがく）の まちがあるよ。" },
-  "9": { name: "栃木県", kana: "とちぎけん", capital: "宇都宮", capitalKana: "うつのみや", region: "kanto", info: "「いちご」の しゅうかく量が ずーっと 日本一（にほんいち）！「宇都宮の ギョーザ」や、世界遺産（せかいいさん）の「日光東照宮（にっこうとうしょうぐう）」が 有名（ゆうめい）だよ。" },
-  "10": { name: "群馬県", kana: "ぐんまけん", capital: "前橋", capitalKana: "まえばし", region: "kanto", info: "お鍋（おなべ）にいれると おいしい「こんにゃく」や「ネギ」がたくさん とれるよ。もくもくと 湯（ゆ）があがる「草津温泉（くさつおんせん）」が 有名（ゆうめい）だよ。" },
-  "11": { name: "埼玉県", kana: "さいたまけん", capital: "さいたま", capitalKana: "さいたま", region: "kanto", info: "ねぎ や ブロッコリーなどの 野菜（やさい）を たくさん つくっているよ。可愛い（かわいい）駄菓子（だがし）の まちや、鉄道（てつどう）の 博物館（はくぶつかん）があるよ。" },
-  "12": { name: "千葉県", kana: "ちばけん", capital: "千葉", capitalKana: "ちば", region: "kanto", info: "土（つち）の なかで そだつ「落花生（らっかせい・ピーナッツ）」がたくさん とれるよ。大きな（おおきな）飛行場（ひこうじょう・成田空港）や、有名な テーマパークがあるよ！" },
-  "13": { name: "東京都", kana: "とうきょうと", capital: "新宿", capitalKana: "しんじゅく", region: "kanto", info: "日本（にほん）の 首都（しゅと・政治や経済のちゅうしん）だよ。たくさんの 人（ひと）が くらしていて、スカイツリーや 東京タワーなどの 高い（たかい）ビルがいっぱい！" },
-  "14": { name: "神奈川県", kana: "かながわけん", capital: "横浜", capitalKana: "よこはま", region: "kanto", info: "大きな（おおきな）船（ふね）が くる 横浜みなとみらい が有名！むかしの 政府（せいふ）があった「鎌倉（かまくら）」には、大きな 大仏さま（だいぶつさま）がいるよ。" },
-  "15": { name: "新潟県", kana: "にいがたけん", capital: "新潟", capitalKana: "にいがた", region: "chubu", info: "おいしい お米（おこめ）「コシヒカリ」や、おせんべい が 有名！冬（ふゆ）には たくさんの 雪（ゆき）が ふるので、スキー場（じょう）がたくさん あるよ。" },
-  "16": { name: "富山県", kana: "とやまけん", capital: "富山", capitalKana: "とやま", region: "chubu", info: "まわりを 高い（たかい）山（やま）にかこまれていて、きれいで 冷たい（つめたい）水（みず）が ながれているよ。「ホタルイカ」や、くすりの まちとして 有名（ゆうめい）だよ。" },
-  "17": { name: "石川県", kana: "いしかわけん", capital: "金沢", capitalKana: "かなざわ", region: "chubu", info: "きらきら 光る（ひかる）「金箔（きんぱく）」を たくさん つくっているよ。むかしながらの 美しい（うつくしい）お家（おうち）や お寺（おてら）が のこる 金沢のまち が有名だよ。" },
-  "18": { name: "福井県", kana: "ふくいけん", capital: "福井", capitalKana: "ふくい", region: "chubu", info: "たくさんの「恐竜（きょうりゅう）の ほね」が みつかった、きょうりゅう王国（おうこく）！きれいな 海（うみ）で とれる「越前ガニ（えちぜんがに）」や メガネのフレーム作りが 有名だよ。" },
-  "19": { name: "山梨県", kana: "やまなしけん", capital: "甲府", capitalKana: "こうふ", region: "chubu", info: "日本一（にほんいち）高い（たかい）「富士山（ふじさん）」の 北側（きたがわ）にあるよ。あまくて おいしい「ぶどう」や「もも」の しゅうかく量が 日本一（にほんいち）！" },
-  "20": { name: "長野県", kana: "ながのけん", capital: "長野", capitalKana: "ながの", region: "chubu", info: "まわりを 高い（たかい）山（やま）にかこまれた、自然（しぜん）がいっぱいの 県（けん）だよ。あかい「りんご」や、つるつると おいしい「信州そば」が 有名（ゆうめい）だよ。" },
-  "21": { name: "岐阜県", kana: "ぎふけん", capital: "岐阜", capitalKana: "ぎふ", region: "chubu", info: "おやねが 三角（さんかく）の形（かたち）をした むかしの お家（おうち）「白川郷（しらかわごう）」があるよ。きれいな 川（かわ）で さかなをとる「鵜飼（うかい）」も 有名！" },
-  "22": { name: "静岡県", kana: "しずおかけん", capital: "静岡", capitalKana: "しずおか", region: "chubu", info: "お茶（おちゃ）の はっぱの しゅうかく量が 日本一（にほんいち）！日本一（にほんいち）高い 山の「富士山（ふじさん）」や、おいしい「うなぎ」が 有名（ゆうめい）だよ。" },
-  "23": { name: "愛知県", kana: "あいちけん", capital: "名古屋", capitalKana: "なごや", region: "chubu", info: "くるま（自動車）を たくさん つくって 世界中（せかいじゅう）に おくっているよ。名古屋の「手羽先（てばさき）」や「みそかつ」など、おいしい 食べものが いっぱい！" },
-  "24": { name: "三重県", kana: "みえけん", capital: "津", capitalKana: "つ", region: "kinki", info: "むかしから 神さま（かみさま）の 場所（ばしょ）として 大事（だいじ）にされてきた「伊勢神宮（いせじんぐう）」があるよ。海（うみ）に もぐって 貝（かい）をとる「海女（あま）さん」が有名！" },
-  "25": { name: "滋賀県", kana: "しがけん", capital: "大津", capitalKana: "おおつ", region: "kinki", info: "日本（にほん）で いちばん 大きな（おおきな）みずうみ「琵琶湖（びわこ）」が 県（けん）の まんなかにあるよ！たぬきの 焼きもの（信楽焼・しがらきやき）が有名だよ。" },
-  "26": { name: "京都府", kana: "きょうとふ", capital: "京都", capitalKana: "きょうと", region: "kinki", info: "1000年以上（せんねんいじょう）むかし、日本の 中心（ちゅうしん）だった まちだよ。金閣寺（きんかくじ）など、古い（ふるい）お寺や 神社（じんじゃ）が たくさん のこっているよ。" },
-  "27": { name: "大阪府", kana: "おおさかふ", capital: "大阪", capitalKana: "おおさか", region: "kinki", info: "「たこ焼き（たこやき）」や「お好み焼き（おこのみやき）」などの 粉もん（こなもん）文化！おもしろい お笑い（おわらい）や、大きなお城の「大阪城」が有名！" },
-  "28": { name: "兵庫県", kana: "ひょうごけん", capital: "神戸", capitalKana: "こうべ", region: "kinki", info: "北（きた）の海と 南（みなみ）の海、両方（りょうほう）に 面して（めんして）いるよ。真っ白で 美しい（うつくしい）「姫路城（ひめじじょう）」や、オシャレな神戸みなとまちが 有名だよ。" },
-  "29": { name: "奈良県", kana: "ならけん", capital: "奈良", capitalKana: "なら", region: "kinki", info: "京都（きょうと）より さらに むかしに 日本の 中心（ちゅうしん）だった まちだよ。東大寺（とうだいじ）には とても 大きな「大仏さま（だいぶつさま）」がいて、公園には シカがいっぱい！" },
-  "30": { name: "和歌山県", kana: "わかやまけん", capital: "和歌山", capitalKana: "わかやま", region: "kinki", info: "あまくて 美味しい（おいしい）「みかん」や「うめぼし」がたくさん とれるよ。パンダがたくさん くらしている 動物園（どうぶつえん・アドベンチャーワールド）があるよ！" },
-  "31": { name: "鳥取県", kana: "とっとりけん", capital: "鳥取", capitalKana: "とっとり", region: "chugoku-shikoku", info: "風（かぜ）が つくった 砂（すな）の おか「鳥取砂丘（とっとりさきゅう）」が 有名だよ。あまくて シャキシャキした「二十世紀梨（にじっせいきなし）」がたくさん とれるよ。" },
-  "32": { name: "島根県", kana: "しまねけん", capital: "松江", capitalKana: "まつえ", region: "chugoku-shikoku", info: "日本中（にほんじゅう）の 神さま（かみさま）が あつまる「出雲大社（いづもたいしゃ）」があるよ。きれいな 湖（しんじこ）で とれる「シジミ」という カイが有名！" },
-  "33": { name: "岡山県", kana: "おかやまけん", capital: "岡山", capitalKana: "おかやま", region: "chugoku-shikoku", info: "むかしばなし「桃太郎（ももたろう）」の おうちがあったと 言われて（いわれて）いるよ。あまい「マスカット（ぶどう）」や「白桃（はくとう・モモ）」が有名！" },
-  "34": { name: "広島県", kana: "ひろしまけん", capital: "広島", capitalKana: "ひろしま", region: "chugoku-shikoku", info: "海（うみ）のなかに 鳥居（とりい）が たっている「宮島（みやじま・厳島神社）」があるよ。すっぱい「レモン」や、海の「カキ」、お好み焼きが 有名（ゆうめい）だよ。" },
-  "35": { name: "山口県", kana: "やまぐちけん", capital: "山口", capitalKana: "やまぐち", region: "chugoku-shikoku", info: "日本の 本州（ほんしゅう）の いちばん 西（にし）にあるよ。おなかが ぷっくり膨らむ（ふくらむ）高級（こうきゅう）な お魚（さかな）の「フグ」が 有名（ゆうめい）だよ。" },
-  "36": { name: "徳島県", kana: "とくしまけん", capital: "徳島", capitalKana: "とくしま", region: "chugoku-shikoku", info: "夏（なつ）におこなわれる「阿波おどり（あわおどり）」という ダンスのお祭りが有名だよ！すっぱい くだもの「すだち」や、あまい「さつまいも」がとれるよ。" },
-  "37": { name: "香川県", kana: "かがわけん", capital: "高松", capitalKana: "たかまつ", region: "chugoku-shikoku", info: "日本（にほん）で いちばん 面積（めんせき）が ちいさい県だよ。コシが つよくて 美味しい（おいしい）「讃岐うどん（さぬきうどん）」が 有名で、うどん県とも呼ばれるよ！" },
-  "38": { name: "愛媛県", kana: "えひめけん", capital: "松山", capitalKana: "まつやま", region: "chugoku-shikoku", info: "あまくて ジューシーな「みかん」がたくさん とれるよ！日本（にほん）で いちばん 古い（ふるい）と言われる（いわれる）温泉「道後温泉（どうごおんせん）」があるよ。" },
-  "39": { name: "高知県", kana: "こうちけん", capital: "高知", capitalKana: "こうち", region: "chugoku-shikoku", info: "海（うみ）の 魚（さかな）「カツオ」が 有名で、わらで まわりを あぶって食べる「カツオのたたき」が絶品！むかしの ヒーロー「坂本龍馬（さかもとりょうま）」の生まれたところだよ。" },
-  "40": { name: "福岡県", kana: "ふくおかけん", capital: "福岡", capitalKana: "ふくおか", region: "kyushu-okinawa", info: "九州（きゅうしゅう）で いちばん 人（ひと）が 多いところだよ。つぶつぶピリ辛（から）の「明太子（めんたいこ）」や、あったかい「とんこつラーメン」が 有名！" },
-  "41": { name: "佐賀県", kana: "さがけん", capital: "佐賀", capitalKana: "さが", region: "kyushu-okinawa", info: "むかしから 粘土（ねんど）でお皿（おさら）をつくってきた「有田焼（ありたやき）」などの やきもののまち！秋（あき）には 色とりどりの「気球（バルーン）」が空を舞うよ。" },
-  "42": { name: "長崎県", kana: "ながさきけん", capital: "長崎", capitalKana: "ながさき", region: "kyushu-okinawa", info: "たくさんの 小さな島（しま）にかこまれているよ。あまい ケーキ「カステラ」や、むかし 外国（がいこく）から 船がやってきた「出島（でじま）」が 有名だよ。" },
-  "43": { name: "熊本県", kana: "くまもとけん", capital: "熊本", capitalKana: "くまもと", region: "kyushu-okinawa", info: "大きな（おおきな）火の山（ひのやま）「阿蘇山（あそさん）」があるよ。あかい「トマト」や 大きな「スイカ」、かっこいい「熊本城（くまもとじょう）」が 有名だよ。" },
-  "44": { name: "大分県", kana: "おおいたけん", capital: "大分", capitalKana: "おおいた", region: "kyushu-okinawa", info: "温泉（おんせん）の わきでる量が 日本一（にほんいち）の おんせん県！「別府（べっぷ）」や「湯布院（ゆふいん）」など、ブクブク お湯（おゆ）のわく 温泉街が有名だよ。" },
-  "45": { name: "宮崎県", kana: "みやざきけん", capital: "宮崎", capitalKana: "みやざき", region: "kyushu-okinawa", info: "いちねんじゅう あたたかくて、ヤシの木が ならぶ 南の国（みなみのくに）みたい！あまくて 黄色い「マンゴー」や、おいしい「宮崎牛（みやざきぎゅう）」が有名！" },
-  "46": { name: "鹿児島県", kana: "かごしまけん", capital: "鹿児島", capitalKana: "かごしま", region: "kyushu-okinawa", info: "海（うみ）のなかに モクモクと けむりをだす「桜島（さくらじま）」という 火山があるよ！あまい「さつまいも」や、黒ブタ（くろぶた）のお肉が 有名だよ。" },
-  "47": { name: "沖縄県", kana: "おきなわけん", capital: "那覇", capitalKana: "なは", region: "kyushu-okinawa", info: "１年中（いちねんじゅう）あたたかくて、あおい 海（うみ）が とっても きれい！あまい「サトウキビ」や「パイナップル」、魔除け（まよけ）の「シーサー」が有名！" }
+  "1": { name: "北海道", kana: "ほっかいどう", capital: "札幌", capitalKana: "さっぽろ", region: "hokkaido-tohoku", info: "日本で一番広い所だよ。おいしいじゃがいもやメロン、ソフトクリーム、カニやサケがたくさんとれるよ！" },
+  "2": { name: "青森県", kana: "あおもりけん", capital: "青森", capitalKana: "あおもり", region: "hokkaido-tohoku", info: "りんごの[収穫量|しゅうかくりょう]が日本一！夏の大きな「ねぶた祭り」には、たくさんの人が集まるよ。" },
+  "3": { name: "岩手県", kana: "いわてけん", capital: "盛岡", capitalKana: "もりおか", region: "hokkaido-tohoku", info: "二番目に広い県だよ。「わんこそば」という、おわんにおそばを次々に入れて食べる名物があるよ。" },
+  "4": { name: "宮城県", kana: "みやぎけん", capital: "仙台", capitalKana: "せんだい", region: "hokkaido-tohoku", info: "「ずんだもち」や「牛タン」がおいしいよ。昔の[武士|ぶし]「[伊達政宗|だてまさむね]」が作った[仙台|せんだい]の町が有名だよ。" },
+  "5": { name: "秋田県", kana: "あきたけん", capital: "秋田", capitalKana: "あきた", region: "hokkaido-tohoku", info: "おいしいお米「あきたこまち」がとれるよ。もふもふしてかわいい「秋田犬」や、お面をかぶった「なまはげ」が有名だよ。" },
+  "6": { name: "山形県", kana: "やまがたけん", capital: "山形", capitalKana: "やまがた", region: "hokkaido-tohoku", info: "果物の「さくらんぼ」の[収穫量|しゅうかくりょう]が日本一！[将棋|しょうぎ]のコマをたくさん作っている町もあるよ。" },
+  "7": { name: "福島県", kana: "ふくしまけん", capital: "福島", capitalKana: "ふくしま", region: "hokkaido-tohoku", info: "あまくてジューシーな「モモ」や「ナシ」がたくさんとれるよ。木で作られた赤い牛のおもちゃ「赤べこ」が有名だよ。" },
+  "8": { name: "茨城県", kana: "いばらきけん", capital: "水戸", capitalKana: "みと", region: "kanto", info: "ねばねばしておいしい「[納豆|なっとう]」や、あまい「メロン」が有名！[宇宙|うちゅう]について研究する科学の町があるよ。" },
+  "9": { name: "栃木県", kana: "とちぎけん", capital: "宇都宮", capitalKana: "うつのみや", region: "kanto", info: "「いちご」の[収穫量|しゅうかくりょう]がずーっと日本一！「[宇都宮|うつのみや]のギョーザ」や、[世界遺産|せかいいさん]の「日光東照宮」が有名だよ。" },
+  "10": { name: "群馬県", kana: "ぐんまけん", capital: "前橋", capitalKana: "まえばし", region: "kanto", info: "お[鍋|なべ]に入れるとおいしい「こんにゃく」や「ネギ」がたくさんとれるよ。もくもくと湯気が上がる「[草津温泉|くさつおんせん]」が有名だよ。" },
+  "11": { name: "埼玉県", kana: "さいたまけん", capital: "さいたま", capitalKana: "さいたま", region: "kanto", info: "ネギやブロッコリーなどの野菜をたくさん作っているよ。かわいい[駄菓子|だがし]の町や、鉄道の博物館があるよ。" },
+  "12": { name: "千葉県", kana: "ちばけん", capital: "千葉", capitalKana: "ちば", region: "kanto", info: "土の中で育つ「落花生（ピーナッツ）」がたくさんとれるよ。大きな飛行場（成田空港）や、有名なテーマパークがあるよ！" },
+  "13": { name: "東京都", kana: "とうきょうと", capital: "新宿", capitalKana: "しんじゅく", region: "kanto", info: "日本の首都（[政治|せいじ]や[経済|けいざい]の中心）だよ。たくさんの人がくらしていて、スカイツリーや東京タワーなどの高いビルがいっぱい！" },
+  "14": { name: "神奈川県", kana: "かながわけん", capital: "横浜", capitalKana: "よこはま", region: "kanto", info: "大きな船が来る[横浜|よこはま]みなとみらいが有名！昔の[政府|せいふ]があった「[鎌倉|かまくら]」には、大きな[大仏|だいぶつ]さまがいるよ。" },
+  "15": { name: "新潟県", kana: "にいがたけん", capital: "新潟", capitalKana: "にいがた", region: "chubu", info: "おいしいお米「コシヒカリ」や、おせんべいが有名！冬にはたくさんの雪がふるので、スキー場がたくさんあるよ。" },
+  "16": { name: "富山県", kana: "とやまけん", capital: "富山", capitalKana: "とやま", region: "chubu", info: "周りを高い山にかこまれていて、きれいで冷たい水が流れているよ。「ホタルイカ」や、薬の町として有名だよ。" },
+  "17": { name: "石川県", kana: "いしかわけん", capital: "金沢", capitalKana: "かなざわ", region: "chubu", info: "きらきら光る「[金箔|きんぱく]」をたくさん作っているよ。昔ながらの美しい家やお寺が残る[金沢|かなざわ]の町が有名だよ。" },
+  "18": { name: "福井県", kana: "ふくいけん", capital: "福井", capitalKana: "ふくい", region: "chubu", info: "たくさんの「[恐竜|きょうりゅう]のほね」が見つかった、[恐竜王国|きょうりゅうおうこく]！きれいな海でとれる「[越前|えちぜん]ガニ」や、メガネのフレーム作りが有名だよ。" },
+  "19": { name: "山梨県", kana: "やまなしけん", capital: "甲府", capitalKana: "こうふ", region: "chubu", info: "日本一高い「[富士山|ふじさん]」の北側にあるよ。あまくておいしい「ぶどう」や「もも」の[収穫量|しゅうかくりょう]が日本一！" },
+  "20": { name: "長野県", kana: "ながのけん", capital: "長野", capitalKana: "ながの", region: "chubu", info: "周りを高い山にかこまれた、自然がいっぱいの県だよ。赤い「りんご」や、つるつるとおいしい「信州そば」が有名だよ。" },
+  "21": { name: "岐阜県", kana: "ぎふけん", capital: "岐阜", capitalKana: "ぎふ", region: "chubu", info: "屋根が三角の形をした昔の家「[白川郷|しらかわごう]」があるよ。きれいな川で魚をとる「[鵜飼|うかい]」も有名！" },
+  "22": { name: "静岡県", kana: "しずおかけん", capital: "静岡", capitalKana: "しずおか", region: "chubu", info: "お茶畑の広さが日本一！日本一高い山の「[富士山|ふじさん]」や、おいしい「うなぎ」が有名だよ。" },
+  "23": { name: "愛知県", kana: "あいちけん", capital: "名古屋", capitalKana: "なごや", region: "chubu", info: "自動車をたくさん作って世界中に送っているよ。名古屋の「手羽先」や「みそカツ」など、おいしい食べ物がいっぱい！" },
+  "24": { name: "三重県", kana: "みえけん", capital: "津", capitalKana: "つ", region: "kinki", info: "昔から神様の場所として大事にされてきた「[伊勢神宮|いせじんぐう]」があるよ。海にもぐって貝をとる「海女さん」が有名！" },
+  "25": { name: "滋賀県", kana: "しがけん", capital: "大津", capitalKana: "おおつ", region: "kinki", info: "日本で一番大きな湖「[琵琶湖|びわこ]」が県の真ん中にあるよ！たぬきの焼き物（信楽焼）が有名だよ。" },
+  "26": { name: "京都府", kana: "きょうとふ", capital: "京都", capitalKana: "きょうと", region: "kinki", info: "1000年以上昔、日本の中心だった町だよ。[金閣寺|きんかくじ]など、古いお寺や神社がたくさん残っているよ。" },
+  "27": { name: "大阪府", kana: "おおさかふ", capital: "大阪", capitalKana: "おおさか", region: "kinki", info: "「たこ焼き」や「お好み焼き」などの[粉|こな]もん文化！おもしろいお笑いや、大きなお城の「大阪城」が有名！" },
+  "28": { name: "兵庫県", kana: "ひょうごけん", capital: "神戸", capitalKana: "こうべ", region: "kinki", info: "北の海と南の海、両方に面しているよ。真っ白で美しい「[姫路城|ひめじじょう]」や、オシャレな神戸の港町が有名だよ。" },
+  "29": { name: "奈良県", kana: "ならけん", capital: "奈良", capitalKana: "なら", region: "kinki", info: "京都よりさらに昔に日本の中心だった町だよ。東大寺にはとても大きな「[大仏|だいぶつ]さま」がいて、公園にはシカがいっぱい！" },
+  "30": { name: "和歌山県", kana: "わかやまけん", capital: "和歌山", capitalKana: "わかやま", region: "kinki", info: "あまくておいしい「みかん」や「うめぼし」がたくさんとれるよ。" },
+  "31": { name: "鳥取県", kana: "とっとりけん", capital: "鳥取", capitalKana: "とっとり", region: "chugoku-shikoku", info: "風が作った[砂|すな]のおか「[鳥取砂丘|とっとりさきゅう]」が有名だよ。あまくてシャキシャキした「[二十世紀梨|にじっせいきなし]」がたくさんとれるよ。" },
+  "32": { name: "島根県", kana: "しまねけん", capital: "松江", capitalKana: "まつえ", region: "chugoku-shikoku", info: "日本中の神様が集まる「出雲大社」があるよ。きれいな[宍道湖|しんじこ]でとれる「シジミ」という貝が有名！" },
+  "33": { name: "岡山県", kana: "おかやまけん", capital: "岡山", capitalKana: "おかやま", region: "chugoku-shikoku", info: "昔話「[桃太郎|ももたろう]」の家があったと言われているよ。あまい「マスカット（ぶどう）」や「[白桃|はくとう]」が有名！" },
+  "34": { name: "広島県", kana: "ひろしまけん", capital: "広島", capitalKana: "ひろしま", region: "chugoku-shikoku", info: "海の中に[鳥居|とりい]が立っている「宮島（[厳島神社|いつくしまじんじゃ]）」があるよ。すっぱい「レモン」や、海の「カキ」、お好み焼きが有名だよ。" },
+  "35": { name: "山口県", kana: "やまぐちけん", capital: "山口", capitalKana: "やまぐち", region: "chugoku-shikoku", info: "日本の本州の一番西にあるよ。おなかがぷっくりふくらむ高級なお魚の「フグ」が有名だよ。" },
+  "36": { name: "徳島県", kana: "とくしまけん", capital: "徳島", capitalKana: "とくしま", region: "chugoku-shikoku", info: "夏に行われる「[阿波|あわ]おどり」というダンスのお祭りが有名だよ！すっぱい果物「すだち」や、あまい「さつまいも」がとれるよ。" },
+  "37": { name: "香川県", kana: "かがわけん", capital: "高松", capitalKana: "たかまつ", region: "chugoku-shikoku", info: "日本で一番面積が小さい県だよ。コシが強くておいしい「[讃岐|さぬき]うどん」が有名で、うどん県とも[呼|よ]ばれるよ！" },
+  "38": { name: "愛媛県", kana: "えひめけん", capital: "松山", capitalKana: "まつやま", region: "chugoku-shikoku", info: "あまくてジューシーな「みかん」がたくさんとれるよ！日本で一番古いと言われる[温泉|おんせん]「[道後温泉|どうごおんせん]」があるよ。" },
+  "39": { name: "高知県", kana: "こうちけん", capital: "高知", capitalKana: "こうち", region: "chugoku-shikoku", info: "海の魚「カツオ」が有名で、わらで周りをあぶって食べる「カツオのたたき」が[絶品|ぜっぴん]！昔のヒーロー「[坂本龍馬|さかもとりょうま]」の生まれた所だよ。" },
+  "40": { name: "福岡県", kana: "ふくおかけん", capital: "福岡", capitalKana: "ふくおか", region: "kyushu-okinawa", info: "九州で一番人が多い所だよ。つぶつぶピリ[辛|から]の「明太子」や、温かい「とんこつラーメン」が有名！" },
+  "41": { name: "佐賀県", kana: "さがけん", capital: "佐賀", capitalKana: "さが", region: "kyushu-okinawa", info: "昔から[粘土|ねんど]でお皿を作ってきた「有田焼」などの焼き物の町！秋には色とりどりの「気球（バルーン）」が空を[舞|ま]うよ。" },
+  "42": { name: "長崎県", kana: "ながさきけん", capital: "長崎", capitalKana: "ながさき", region: "kyushu-okinawa", info: "たくさんの小さな島にかこまれているよ。あまいケーキ「カステラ」や、昔、外国から船がやってきた「出島」が有名だよ。" },
+  "43": { name: "熊本県", kana: "くまもとけん", capital: "熊本", capitalKana: "くまもと", region: "kyushu-okinawa", info: "大きな火の山「[阿蘇山|あそさん]」があるよ。赤い「トマト」や大きな「スイカ」、かっこいい「熊本城」が有名だよ。" },
+  "44": { name: "大分県", kana: "おおいたけん", capital: "大分", capitalKana: "おおいた", region: "kyushu-okinawa", info: "[温泉|おんせん]のわき出る量が日本一の[温泉県|おんせんけん]！「別府」や「[湯布院|ゆふいん]」など、ブクブクお湯のわく[温泉街|おんせんがい]が有名だよ。" },
+  "45": { name: "宮崎県", kana: "みやざきけん", capital: "宮崎", capitalKana: "みやざき", region: "kyushu-okinawa", info: "一年中あたたかくて、ヤシの木がならぶ南の国みたい！あまくて黄色い「マンゴー」や、おいしい「宮崎牛」が有名！" },
+  "46": { name: "鹿児島県", kana: "かごしまけん", capital: "鹿児島", capitalKana: "かごしま", region: "kyushu-okinawa", info: "海の中にモクモクとけむりを出す「[桜島|さくらじま]」という火山があるよ！あまい「さつまいも」や、黒ブタのお肉が有名だよ。" },
+  "47": { name: "沖縄県", kana: "おきなわけん", capital: "那覇", capitalKana: "なは", region: "kyushu-okinawa", info: "一年中あたたかくて、青い海がとってもきれい！あまい「サトウキビ」や「パイナップル」、[魔除け|まよけ]の「シーサー」が有名！" }
 };
 
 // Region Names mapping
 const REGIONS = {
-  "hokkaido-tohoku": "ほっかいどう・とうほく",
-  "kanto": "かんとう",
-  "chubu": "ちゅうぶ",
-  "kinki": "かんさい",
-  "chugoku-shikoku": "ちゅうごく・しこく",
-  "kyushu-okinawa": "きゅうしゅう・おきなわ"
+  "hokkaido-tohoku": "北海道・東北",
+  "kanto": "関東",
+  "chubu": "中部",
+  "kinki": "関西",
+  "chugoku-shikoku": "中国・四国",
+  "kyushu-okinawa": "九州・沖縄"
 };
 
 // Global App State
@@ -247,89 +236,143 @@ const SoundSynth = {
   }
 };
 
-// Helper to ensure voices are preloaded and cached for Web Speech API
-let voices = [];
+// -------------------------------------------------------------
+// よみあげの声 (Web Speech API)
+// -------------------------------------------------------------
+const VOICE_KEY = 'speech_voice';   // えらんだ声の保存先（空なら おまかせ）
+const VOICE_WAIT_MS = 4000;         // オンラインの声がこの時間鳴り出さなければ端末内の声にする
+const MALE_VOICE_RE = /\bmale|男性|otoya|ichiro|hattori|daichi|keita|naoki/i;
+
+// 声が自然に聞こえそうな順に点数をつける。
+// 名前より先に「自然な音声かどうか」で決める（古い Haruka / Ayumi などは最後）。
+function voiceScore(v) {
+  const name = v.name || '';
+  let score = 0;
+  if (/natural|neural/i.test(name)) score = 100;                       // Edge の Nanami など
+  else if (/premium|enhanced|プレミアム|拡張/i.test(name)) score = 80;   // Mac / iPhone の高品質版
+  else if (/google/i.test(name)) score = 60;                           // Chrome の Google 日本語
+  else if (/kyoko|o-?ren|siri/i.test(name)) score = 40;                // Mac / iPhone の標準
+  if (/nanami/i.test(name)) score += 5;
+  if (MALE_VOICE_RE.test(name)) score -= 10;                           // 同じくらいなら やさしい女性の声
+  return score;
+}
+
+let jaVoices = [];
+let onlineVoiceFailed = false;
+
 function loadVoices() {
-  if (typeof window !== 'undefined' && window.speechSynthesis) {
-    voices = window.speechSynthesis.getVoices();
-  }
+  jaVoices = window.speechSynthesis.getVoices()
+    .filter(v => /^ja([-_]|$)/i.test(v.lang || ''))
+    .sort((a, b) => voiceScore(b) - voiceScore(a));
+  renderVoiceSelect();
 }
-if (typeof window !== 'undefined' && window.speechSynthesis) {
+
+function currentVoice() {
+  const offline = onlineVoiceFailed || navigator.onLine === false;
+  const local = jaVoices.filter(v => v.localService);
+  const usable = offline && local.length ? local : jaVoices;
+  const saved = localStorage.getItem(VOICE_KEY);
+  return usable.find(v => v.voiceURI === saved) || usable[0] || null;
+}
+
+function renderVoiceSelect() {
+  const sel = document.getElementById('voice-select');
+  if (!sel) return;
+  sel.innerHTML = '';
+  const add = (value, label) => {
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = label;
+    sel.appendChild(o);
+  };
+  add('', jaVoices.length ? `おまかせ（${jaVoices[0].name}）` : '日本語の声が見つかりません');
+  jaVoices.forEach(v => add(v.voiceURI, v.name + (v.localService ? '' : '（要ネット接続）')));
+  const saved = localStorage.getItem(VOICE_KEY);
+  sel.value = jaVoices.some(v => v.voiceURI === saved) ? saved : '';
+}
+
+if (window.speechSynthesis) {
   loadVoices();
-  if (window.speechSynthesis.onvoiceschanged !== undefined) {
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-  }
+  window.speechSynthesis.onvoiceschanged = loadVoices;   // 声の一覧はあとから届くことがある
 }
 
-// Male Japanese voices we never want to pitch up (sounds unnatural / scary)
-const MALE_VOICE_RE = /male|男性|otoya|ichiro|hattori|daichi|keita|naoki/i;
+// 漢字のままだと声が読みまちがえやすい語は、よみのほうを読ませる（長い語から順に置きかえる）
+const SPEECH_READINGS = {
+  '日本一': 'にほんいち', '日本中': 'にほんじゅう', '日本': 'にほん',
+  '秋田犬': 'あきたけん', '富士山': 'ふじさん', '二十世紀梨': 'にじっせいきなし',
+  '宮崎牛': 'みやざきぎゅう', '1000年以上': 'せんねんいじょう', '一年中': 'いちねんじゅう',
+  '人が多い': 'ひとがおおい', '明太子': 'めんたいこ', '阿蘇山': 'あそさん', '桜島': 'さくらじま',
+  'フレーム作り': 'フレームづくり', '海女': 'あま', '茶畑': 'ちゃばたけ', '出雲大社': 'いずもたいしゃ'
+};
 
-// Pick a gentle, cute-sounding female Japanese voice
-function pickCuteJapaneseVoice() {
-  const all = window.speechSynthesis.getVoices();
-  let ja = all.filter(v => v.lang && (v.lang.includes('ja-JP') || v.lang.toLowerCase().startsWith('ja')));
-  if (ja.length === 0) return null;
-
-  // Never use an obviously male voice
-  const nonMale = ja.filter(v => !MALE_VOICE_RE.test(v.name || ''));
-  if (nonMale.length) ja = nonMale;
-
-  // Best-quality, soft/cute female Japanese voices first (across OSes & browsers).
-  // Natural / online / enhanced voices sound far kinder than the old robotic ones.
-  const preferredNames = [
-    'nanami',            // Microsoft Nanami (Edge, natural) – very soft & friendly
-    'kyoko',             // macOS/iOS female
-    'ayumi', 'haruka', 'sayaka', 'ichika', 'aoi', 'mayu', 'sakura',
-    'mizuki',            // Amazon Polly female
-    'google 日本語', 'google japanese',
-    'female', '女性'
-  ];
-  for (const name of preferredNames) {
-    // Prefer a "natural"/"online"/"enhanced" variant of the matched voice if present
-    const matches = ja.filter(v => v.name && v.name.toLowerCase().includes(name));
-    if (matches.length) {
-      const nice = matches.find(v => /natural|online|enhanced|premium/i.test(v.name));
-      return nice || matches[0];
-    }
-  }
-
-  return ja[0];
+// 画面用の文を、声で読むための文に直す
+function toSpeechText(text) {
+  let t = text
+    .replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1')   // [漢字|よみ] → 漢字
+    .replace(/（[^）]*）/g, '')                  // （ ）の中の補足は読まない
+    .replace(/[\s\u3000]+/g, '');               // 文の途中の空白は、声がとぎれる原因になる
+  Object.keys(SPEECH_READINGS)
+    .sort((a, b) => b.length - a.length)
+    .forEach(w => { t = t.split(w).join(SPEECH_READINGS[w]); });
+  return t;
 }
 
 // Text-to-speech engine using Web Speech API
 const VoiceSpeech = {
+  current: null,   // 読んでいる途中で破棄されないよう参照を持っておく
+
   speak(text, onEnd = null) {
-    if (!state.isVoiceOn) {
+    if (!state.isVoiceOn || !window.speechSynthesis) {
       // Voice is off: still fire the callback so quiz flow can proceed
       if (onEnd) onEnd();
       return;
     }
 
     // Prevent locking on cancel when not speaking
-    if (window.speechSynthesis.speaking) {
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
       window.speechSynthesis.cancel();
     }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    // Try to find a cute Japanese voice for clear, friendly pronunciation
-    const jaVoice = pickCuteJapaneseVoice();
-    if (jaVoice) {
-      utterance.voice = jaVoice;
-    }
-
+    const voice = currentVoice();
+    const online = !!voice && !voice.localService;
+    const utterance = new SpeechSynthesisUtterance(toSpeechText(text));
+    if (voice) utterance.voice = voice;
     utterance.lang = 'ja-JP';
-    // Keep it a natural, human-sounding voice. Pitching up too much made it sound
-    // unnatural / creepy, so we stay close to a normal speaking pitch & speed.
-    utterance.rate = 1.0;    // normal, natural speaking speed
-    utterance.pitch = 1.05;  // essentially natural, just a touch of warmth
+    utterance.rate = 1.0;
+    utterance.pitch = 1.0;   // 高さを変えると、自然な声ほど不自然になる
 
-    if (onEnd) {
-      // Fire on natural end OR on error so the quiz never stalls
-      utterance.onend = onEnd;
-      utterance.onerror = onEnd;
-    }
+    let settled = false;
+    let watch = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(watch);
+      if (onEnd) onEnd();
+    };
+    // オンラインの声が使えないときは、端末内の声で読み直す
+    const retryLocal = () => {
+      if (settled) return;
+      if (this.current !== utterance || !online || onlineVoiceFailed || !jaVoices.some(v => v.localService)) {
+        finish();
+        return;
+      }
+      settled = true;
+      clearTimeout(watch);
+      onlineVoiceFailed = true;
+      window.speechSynthesis.cancel();
+      this.speak(text, onEnd);
+    };
 
+    utterance.onstart = () => clearTimeout(watch);
+    utterance.onend = finish;
+    // Fire on error too so the quiz never stalls
+    utterance.onerror = e => {
+      if (e.error === 'canceled' || e.error === 'interrupted' || e.error === 'not-allowed') finish();
+      else retryLocal();
+    };
+    if (online) watch = setTimeout(retryLocal, VOICE_WAIT_MS);
+
+    this.current = utterance;
     window.speechSynthesis.speak(utterance);
   }
 };
@@ -376,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Show welcome toast to explain voice/speech requirement
   setTimeout(() => {
-    showToast("🔊 あそびたいモードのボタンをおしてね！");
+    showToast("🔊 遊びたいモードのボタンをおしてね！");
   }, 1000);
 });
 
@@ -437,12 +480,12 @@ function initUIEvents() {
       document.body.classList.remove('ruby-off');
       btnRuby.classList.remove('active');
       btnRuby.querySelector('.btn-text').innerText = "ふりがな: ON";
-      showToast("✨ ふりがな が ON になったよ！");
+      showToast("✨ ふりがなが ON になったよ！");
     } else {
       document.body.classList.add('ruby-off');
       btnRuby.classList.add('active');
       btnRuby.querySelector('.btn-text').innerText = "ふりがな: OFF";
-      showToast("✨ ふりがな が OFF になったよ！");
+      showToast("✨ ふりがなが OFF になったよ！");
     }
     // Re-render inspected prefecture sidebar to update text immediately if shown
     if (state.selectedCode && state.mode === 'learn') {
@@ -458,16 +501,28 @@ function initUIEvents() {
     if (state.isSoundOn) {
       btnSound.classList.remove('active');
       btnSound.querySelector('.icon').innerText = "🔊";
-      btnSound.querySelector('.btn-text').innerText = "おと: ON";
+      btnSound.querySelector('.btn-text').innerText = "音: ON";
       SoundSynth.playCorrect();
-      showToast("🔊 効果音（こうかおん）が ON になったよ！");
+      showToast("🔊 [効果音|こうかおん]が ON になったよ！");
     } else {
       btnSound.classList.add('active');
       btnSound.querySelector('.icon').innerText = "🔇";
-      btnSound.querySelector('.btn-text').innerText = "おと: OFF";
-      showToast("🔇 効果音（こうかおん）が OFF になったよ。");
+      btnSound.querySelector('.btn-text').innerText = "音: OFF";
+      showToast("🔇 [効果音|こうかおん]が OFF になったよ。");
     }
   });
+
+  // よみあげの声をえらぶ・ためす
+  const testVoice = () => {
+    onlineVoiceFailed = false;
+    if (!state.isVoiceOn) { showToast("🔇 上の「声」を ON にしてね！"); return; }
+    VoiceSpeech.speak("北海道はどこかな？クリックしてね！");
+  };
+  document.getElementById('voice-select').addEventListener('change', e => {
+    localStorage.setItem(VOICE_KEY, e.target.value);
+    testVoice();
+  });
+  document.getElementById('btn-voice-test').addEventListener('click', testVoice);
 
   // Toggle Voice Read-out
   const btnVoice = document.getElementById('btn-toggle-voice');
@@ -476,14 +531,14 @@ function initUIEvents() {
     if (state.isVoiceOn) {
       btnVoice.classList.remove('active');
       btnVoice.querySelector('.icon').innerText = "🗣️";
-      btnVoice.querySelector('.btn-text').innerText = "こえ: ON";
-      VoiceSpeech.speak("こえ を オン にしたよ！");
-      showToast("🗣️ 読み上げ（よみあげ）が ON になったよ！");
+      btnVoice.querySelector('.btn-text').innerText = "声: ON";
+      VoiceSpeech.speak("声をオンにしたよ！");
+      showToast("🗣️ 読み上げが ON になったよ！");
     } else {
       btnVoice.classList.add('active');
       btnVoice.querySelector('.icon').innerText = "🔇";
-      btnVoice.querySelector('.btn-text').innerText = "こえ: OFF";
-      showToast("🔇 読み上げ（よみあげ）が OFF になったよ。");
+      btnVoice.querySelector('.btn-text').innerText = "声: OFF";
+      showToast("🔇 読み上げが OFF になったよ。");
     }
   });
 
@@ -498,13 +553,13 @@ function initUIEvents() {
       delete state.learnedPrefectures[code];
       btnMarkLearned.classList.remove('checked');
       btnMarkLearned.querySelector('.checkbox').innerText = "⬜";
-      updateMascot('mascot-learn-hint', 'mascot-learn-text', 'normal', "もういちど おぼえなおそう！💪🐳");
+      updateMascot('mascot-learn-hint', 'mascot-learn-text', 'normal', "もう一度覚え直そう！💪🐳");
     } else {
       state.learnedPrefectures[code] = true;
       btnMarkLearned.classList.add('checked');
       btnMarkLearned.querySelector('.checkbox').innerText = "✅";
       SoundSynth.playLearned();
-      updateMascot('mascot-learn-hint', 'mascot-learn-text', 'success', "おぼえたね！すごい！たいへんよくできました！🎉🐳");
+      updateMascot('mascot-learn-hint', 'mascot-learn-text', 'success', "覚えたね！すごい！大変よくできました！🎉🐳");
     }
     
     saveState();
@@ -515,7 +570,7 @@ function initUIEvents() {
 // Display quick toast notification
 function showToast(message) {
   const toast = document.getElementById('sound-toast');
-  toast.innerText = message;
+  toast.innerHTML = getRubyHtml(message);
   toast.classList.add('active');
   setTimeout(() => {
     toast.classList.remove('active');
@@ -554,7 +609,7 @@ function selectMode(mode) {
     state.selectedCode = null;
     applyRegionFiltering();
     updateMascot('mascot-learn-empty', null, 'normal', null);
-    VoiceSpeech.speak("ちず を クリック して、しらべて みよう！");
+    VoiceSpeech.speak("地図をクリックして、調べてみよう！");
   } else if (mode === 'quiz-a') {
     document.getElementById('quiz-status-bar').classList.add('active');
     updateMascot('mascot-status', null, 'normal', null);
@@ -563,13 +618,13 @@ function selectMode(mode) {
     document.getElementById('quiz-status-bar').classList.add('active');
     document.getElementById('panel-quiz-choices').classList.add('active');
     updateMascot('mascot-status', null, 'normal', null);
-    updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'normal', "光（ひか）っている県（けん）の名前はなあに？下の4つからえらんでね！🐶");
+    updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'normal', "光っている県の名前はなあに？下の4つから選んでね！🐶");
     startQuiz();
   } else if (mode === 'quiz-c') {
     document.getElementById('quiz-status-bar').classList.add('active');
     document.getElementById('panel-quiz-choices').classList.add('active');
     updateMascot('mascot-status', null, 'normal', null);
-    updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'normal', "光（ひか）っている県（けん）の県庁所在地（けんちょうしょざいち）はなあに？下の4つからえらんでね！🐳");
+    updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'normal', "光っている県の[県庁所在地|けんちょうしょざいち]はなあに？下の4つから選んでね！🐳");
     startQuiz();
   }
 }
@@ -635,7 +690,7 @@ function showCapitalStudy() {
   document.getElementById('screen-capital-study').classList.add('active');
   renderCapitalStudy();
   window.scrollTo(0, 0);
-  VoiceSpeech.speak("県の名前と ちがう 県庁所在地を おぼえてね！");
+  VoiceSpeech.speak("県の名前とちがう、県庁所在地を覚えてね！");
 }
 
 // Proceed from the study page into the actual capital quiz
@@ -859,188 +914,46 @@ function inspectPrefecture(code) {
 
   // Voice Speech: Read prefecture name & fun fact
   // Split fact to read nicely
-  const voiceName = pref.kana;
-  const voiceFact = pref.info.replace(/（[^）]*）/g, ""); // Remove parenthesis clarifications for audio
-  VoiceSpeech.speak(`${voiceName}。${voiceFact}`);
+  VoiceSpeech.speak(`${pref.name}。${pref.info}`);
 
   // Update learn mode mascot hint
-  updateMascot('mascot-learn-hint', 'mascot-learn-text', 'normal', `「${pref.kana}」についておぼえよう！おぼえたらボタンをおしてね！🐳`);
+  updateMascot('mascot-learn-hint', 'mascot-learn-text', 'normal', `「${pref.name}」について覚えよう！覚えたらボタンをおしてね！🐳`);
 }
 
-// Helper to return Furigana Markup
-// This maps key vocabulary so that it automatically gets customized Furigana Rubies!
-function getRubyHtml(text, forcedKana = null) {
-  if (forcedKana) {
-    return `<ruby>${text}<rt>${forcedKana}</rt></ruby>`;
+// 小学1〜4年生で習う漢字（2020年度からの学年別漢字配当表。都道府県名の漢字は4年生までにすべて習う）
+const LEARNED_KANJI = new Set(
+  '一右雨円王音下火花貝学気九休玉金空月犬見五口校左三山子四糸字耳七車手十出女小上森人水正生青夕石赤千川先早草足村大男竹中虫町天田土二日入年白八百文木本名目立力林六' +
+  '引羽雲園遠何科夏家歌画回会海絵外角楽活間丸岩顔汽記帰弓牛魚京強教近兄形計元言原戸古午後語工公広交光考行高黄合谷国黒今才細作算止市矢姉思紙寺自時室社弱首秋週春書少' +
+  '場色食心新親図数西声星晴切雪船線前組走多太体台地池知茶昼長鳥朝直通弟店点電刀冬当東答頭同道読内南肉馬売買麦半番父風分聞米歩母方北毎妹万明鳴毛門夜野友用曜来里理話' +
+  '悪安暗医委意育員院飲運泳駅央横屋温化荷界開階寒感漢館岸起期客究急級宮球去橋業曲局銀区苦具君係軽血決研県庫湖向幸港号根祭皿仕死使始指歯詩次事持式実写者主守取酒受州' +
+  '拾終習集住重宿所暑助昭消商章勝乗植申身神真深進世整昔全相送想息速族他打対待代第題炭短談着注柱丁帳調追定庭笛鉄転都度投豆島湯登等動童農波配倍箱畑発反坂板皮悲美鼻筆' +
+  '氷表秒病品負部服福物平返勉放味命面問役薬由油有遊予羊洋葉陽様落流旅両緑礼列練路和' +
+  '愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各覚潟完官管関観願岐希季旗器機議求泣給挙漁共協鏡競極熊訓軍郡群径景芸欠結建健験固功好香候康佐差菜最埼材崎昨札刷察参' +
+  '産散残氏司試児治滋辞鹿失借種周祝順初松笑唱焼照城縄臣信井成省清静席積折節説浅戦選然争倉巣束側続卒孫帯隊達単置仲沖兆低底的典伝徒努灯働特徳栃奈梨熱念敗梅博阪飯飛必' +
+  '票標不夫付府阜富副兵別辺変便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録'
+);
+
+// 4年生までに習わない漢字がふくまれているか
+function hasUnlearnedKanji(text) {
+  return Array.from(text).some(c => /[一-龥]/.test(c) && !LEARNED_KANJI.has(c));
+}
+
+// ふりがなをつけた HTML を返す。
+// ・よみ を渡したとき … 習わない漢字をふくむ語だけ、全体にふりがなをつける
+// ・文だけ渡したとき … [漢字|よみ] と書いた語にふりがなをつける
+function getRubyHtml(text, kana = null) {
+  if (kana) {
+    return hasUnlearnedKanji(text) ? `<ruby>${text}<rt>${kana}</rt></ruby>` : text;
   }
-  
-  // Custom quick parser mapping kanji words commonly found in info to their furiganas
-  const furiganaMap = {
-    "日本": "にほん",
-    "広い": "ひろい",
-    "広い県": "ひろいけん",
-    "広いところ": "ひろいところ",
-    "広いよ": "ひろいよ",
-    "山": "やま",
-    "川": "かわ",
-    "海": "うみ",
-    "広い川": "ひろいかわ",
-    "冷たい": "つめたい",
-    "雪": "ゆき",
-    "白い": "しろい",
-    "青い": "あおい",
-    "赤い": "あかい",
-    "富士山": "ふじさん",
-    "２番目": "にばんめ",
-    "一番": "いちばん",
-    "世界遺産": "せかいいさん",
-    "湖": "みずうみ",
-    "首都": "しゅと",
-    "中心": "ちゅうしん",
-    "日本一": "にほんいち",
-    "食べる": "たべる",
-    "名物": "めいぶつ",
-    "秋田犬": "あきたけん",
-    "将棋": "しょうぎ",
-    "落花生": "らっかせい",
-    "飛行場": "ひこうじょう",
-    "大仏さま": "だいぶつさま",
-    "恐竜": "きょうりゅう",
-    "恐竜の": "きょうりゅうの",
-    "恐竜王国": "きょうりゅうおうこく",
-    "金箔": "きんぱく",
-    "白川郷": "しらかわごう",
-    "琵琶湖": "びわこ",
-    "信楽焼": "しがらきやき",
-    "真ん中": "まんなか",
-    "お城": "おしろ",
-    "姫路城": "ひめじじょう",
-    "大仏さま": "だいぶつさま",
-    "砂丘": "さきゅう",
-    "厳島神社": "いつくしまじんじゃ",
-    "阿波おどり": "あわおどり",
-    "讃岐うどん": "さぬきうどん",
-    "有田焼": "ありたやき",
-    "熊本城": "くまもとじょう",
-    "越前ガニ": "えちぜんがに",
-    "伊勢神宮": "いせじんぐう",
-    "道後温泉": "どうごおんせん",
-    "坂本龍馬": "さかもとりょうま",
-    "東大寺": "とうだいじ",
-    "出雲大社": "いづもたいしゃ",
-    "阿蘇山": "あそさん",
-    "桜島": "さくらじま",
-    "政治": "せいじ",
-    "経済": "けいざい",
-    "温泉": "おんせん",
-    "温泉街": "おんせんがい",
-    "動物園": "どうぶつえん",
-    "果物": "くだもの",
-    "落花生": "らっかせい",
-    "落花生・ピーナッツ": "らっかせい・ピーナッツ",
-    "手羽先": "てばさき",
-    "真面目": "まじめ",
-    "名産品": "めいさんひん",
-    "県庁所在地": "けんちょうしょざいち",
-    "地方名": "ちほうめい",
-    "特産品": "とくさんひん",
-    "しゅうかく量": "しゅうかくりょう",
-    "収穫量": "しゅうかくりょう",
-    "しゅうかく量が": "しゅうかくりょうが",
-    "お米": "おこめ",
-    "美味しい": "おいしい",
-    "食べる": "たべる",
-    "有名": "ゆうめい",
-    "国": "くに",
-    "空": "そら",
-    "大きな": "おおきな",
-    "大きなお城": "おおきなおしろ",
-    "大きな島": "おおきなしま",
-    "古い": "ふるい",
-    "長い": "ながい",
-    "多い": "おおい",
-    "高い": "たかい",
-    "火山": "かざん",
-    "武士": "ぶし",
-    "科学": "かがく",
-    "研究": "けんきゅう",
-    "魔除け": "まよけ",
-    "高級": "こうきゅう",
-    "お魚": "おさかな",
-    "お寺": "おてら",
-    "神社": "じんじゃ",
-    "砂": "すな",
-    "お家": "おうち",
-    "三角": "さんかく",
-    "気球": "ききゅう",
-    "外国": "がいこく",
-    "鳥居": "とりい",
-    "世界中": "せかいじゅう",
-    "自動車": "じどうしゃ",
-    "粘土": "ねんど",
-    "お皿": "おさら",
-    "真珠": "しんじゅ",
-    "海女さん": "あまさん",
-    "美しく": "うつくしく",
-    "美しい": "うつくしい",
-    "名家": "めいか",
-    "牛": "うし",
-    "カツオ": "かつお",
-    "サケ": "さけ",
-    "カニ": "かに",
-    "フグ": "ふぐ",
-    "貝": "かい",
-    "シャチ": "しゃち"
-  };
-
-  // Sort keys in descending order of length to prevent nested substring replacement bugs
-  const sortedKeys = Object.keys(furiganaMap).sort((a,b) => b.length - a.length);
-
-  // Escape any RegExp metacharacters that might appear in a key
-  const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  let result = text;
-  const replacements = [];
-
-  // First pass: swap each matched word for an index-based sentinel token.
-  // The token contains NO Japanese (only  delimiters + a number), so a
-  // later/shorter key can never match inside it — this prevents the old
-  // "##RUBY_" placeholders from leaking into the visible text.
-  sortedKeys.forEach((kanji) => {
-    const kana = furiganaMap[kanji];
-    const regex = new RegExp(escapeRegExp(kanji), 'g');
-    result = result.replace(regex, () => {
-      const token = `${replacements.length}`;
-      replacements.push(`<ruby>${kanji}<rt>${kana}</rt></ruby>`);
-      return token;
-    });
-  });
-
-  // Second pass: turn the sentinel tokens back into ruby markup
-  replacements.forEach((html, i) => {
-    result = result.split(`${i}`).join(html);
-  });
-
-  return result;
+  return text.replace(/\[([^|\]]+)\|([^\]]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>');
 }
 
-// Helper to update mascot image and bubble text
+// Helper to update the mascot's bubble text.
+// The mascot is a single picture (images/shachi2.png), so emotion does not change it.
 function updateMascot(mascotId, bubbleId, emotion, text) {
-  const mascotEl = document.getElementById(mascotId);
   const bubbleEl = document.getElementById(bubbleId);
-  if (mascotEl) {
-    if (emotion === 'happy') {
-      mascotEl.src = 'images/mascot_happy.png';
-    } else if (emotion === 'success') {
-      mascotEl.src = 'images/mascot_success.png';
-    } else if (emotion === 'sad') {
-      mascotEl.src = 'images/mascot_sad.png';
-    } else if (emotion === 'normal') {
-      mascotEl.src = 'images/mascot_normal.png';
-    }
-  }
   if (bubbleEl && text) {
-    bubbleEl.innerHTML = text;
+    bubbleEl.innerHTML = getRubyHtml(text);
   }
 }
 
@@ -1106,18 +1019,18 @@ function nextQuizQuestion() {
 
   if (state.mode === 'quiz-a') {
     // Mode A: Click target on Map
-    const textHtml = `「${getRubyHtml(targetPref.name, targetPref.kana)}」は どこかな？地図の上を タップ してね！`;
+    const textHtml = `「${getRubyHtml(targetPref.name, targetPref.kana)}」はどこかな？地図の上をタップしてね！`;
     document.getElementById('quiz-question-text').innerHTML = textHtml;
     
     // Mascot update
     updateMascot('mascot-status', null, 'normal', null);
     
     // Voice prompt
-    VoiceSpeech.speak(`${targetPref.kana}はどこかな？クリックしてね！`);
+    VoiceSpeech.speak(`${targetPref.name}はどこかな？クリックしてね！`);
   } 
   else if (state.mode === 'quiz-b') {
     // Mode B: Select 4 multiple choices
-    const textHtml = "光っている県（けん）の名前は なあに？";
+    const textHtml = "光っている県の名前はなあに？";
     document.getElementById('quiz-question-text').innerHTML = textHtml;
 
     // Highlight target on map
@@ -1131,14 +1044,14 @@ function nextQuizQuestion() {
     
     // Mascot update
     updateMascot('mascot-status', null, 'normal', null);
-    updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'normal', "光（ひか）っている県（けん）の名前はなあに？<br>下の4つからえらんでね！🐳");
+    updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'normal', "光っている県の名前はなあに？<br>下の4つから選んでね！🐳");
     
     // Voice prompt
     VoiceSpeech.speak("光っている県はなんという名前かな？選んでね！");
   }
   else if (state.mode === 'quiz-c') {
     // Mode C: Select 4 multiple choices for capital city
-    const textHtml = "光っている県（けん）の 県庁所在地（けんちょうしょざいち）は なあに？";
+    const textHtml = getRubyHtml("光っている県の[県庁所在地|けんちょうしょざいち]はなあに？");
     document.getElementById('quiz-question-text').innerHTML = textHtml;
 
     // Highlight target on map
@@ -1152,7 +1065,7 @@ function nextQuizQuestion() {
     
     // Mascot update
     updateMascot('mascot-status', null, 'normal', null);
-    updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'normal', "光（ひか）っている県（けん）の県庁所在地（けんちょうしょざいち）はなあに？<br>下の4つからえらんでね！🐳");
+    updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'normal', "光っている県の[県庁所在地|けんちょうしょざいち]はなあに？<br>下の4つから選んでね！🐳");
     
     // Voice prompt
     VoiceSpeech.speak("光っている県の県庁所在地はなんという名前かな？選んでね！");
@@ -1234,7 +1147,7 @@ function submitQuizAClick(clickedCode) {
 
     // Announce the answer, then move on only once it has finished speaking
     const targetPref = PREFECTURES[targetCode];
-    speakThenAdvance(`せいかい！ここが${targetPref.kana}だよ！`, 900);
+    speakThenAdvance(`正解！ここが${targetPref.name}だよ！`, 900);
   } else {
     // WRONG!
     SoundSynth.playWrong();
@@ -1259,10 +1172,10 @@ function submitQuizAClick(clickedCode) {
 
     // Also show the region hint in the question text for kids who can read
     const questionEl = document.getElementById('quiz-question-text');
-    questionEl.innerHTML = `「${getRubyHtml(targetPref.name, targetPref.kana)}」は どこかな？` +
-      `<br><span class="quiz-hint">💡 ヒント：<b>${hintRegion}</b>地方を さがしてね！</span>`;
+    questionEl.innerHTML = `「${getRubyHtml(targetPref.name, targetPref.kana)}」はどこかな？` +
+      `<br><span class="quiz-hint">💡 ヒント：<b>${hintRegion}</b>地方をさがしてね！</span>`;
 
-    VoiceSpeech.speak(`ちがうよ！そこは${clickedPref.kana}だよ。${targetPref.kana}は、${hintRegion}地方にあるよ！さがしてみてね！`);
+    VoiceSpeech.speak(`ちがうよ！そこは${clickedPref.name}だよ。${targetPref.name}は、${hintRegion}地方にあるよ！さがしてみてね！`);
   }
 }
 
@@ -1304,11 +1217,11 @@ function submitChoice(choiceIndex) {
     updateMascot('mascot-status', null, 'success', null);
     let feedbackVoice;
     if (state.mode === 'quiz-c') {
-      updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'success', `せいかい！${targetPref.name}の県庁所在地は「${targetPref.capital}」だよ！🎉`);
-      feedbackVoice = `せいかい！${targetPref.kana}の県庁所在地は${targetPref.capitalKana}だよ！`;
+      updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'success', `[正解|せいかい]！${targetPref.name}の[県庁所在地|けんちょうしょざいち]は「${getRubyHtml(targetPref.capital, targetPref.capitalKana)}」だよ！🎉`);
+      feedbackVoice = `正解！${targetPref.name}の県庁所在地は${targetPref.capital}だよ！`;
     } else {
-      updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'success', "せいかい！やったね！大正解（だいせいかい）だよ！🎉");
-      feedbackVoice = `せいかい！やったね！ここは${targetPref.kana}だよ！`;
+      updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'success', "[正解|せいかい]！やったね！[大正解|だいせいかい]だよ！🎉");
+      feedbackVoice = `正解！やったね！ここは${targetPref.name}だよ！`;
     }
 
     buttons[choiceIndex].classList.add('correct');
@@ -1329,11 +1242,11 @@ function submitChoice(choiceIndex) {
     updateMascot('mascot-status', null, 'sad', null);
     let feedbackVoice;
     if (state.mode === 'quiz-c') {
-      updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'sad', `ざんねん！正解（せいかい）は「${targetPref.capital}」だよ。どんまい！🐳`);
-      feedbackVoice = `ざんねん！${targetPref.kana}の県庁所在地は${targetPref.capitalKana}だよ！`;
+      updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'sad', `残念！[正解|せいかい]は「${getRubyHtml(targetPref.capital, targetPref.capitalKana)}」だよ。どんまい！🐳`);
+      feedbackVoice = `残念！${targetPref.name}の県庁所在地は${targetPref.capital}だよ！`;
     } else {
-      updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'sad', `ざんねん！正解（せいかい）は「${targetPref.name}」だよ。どんまい！🐳`);
-      feedbackVoice = `ざんねん！正解は${targetPref.kana}だよ！`;
+      updateMascot('mascot-quiz-b', 'mascot-quiz-b-text', 'sad', `残念！[正解|せいかい]は「${targetPref.name}」だよ。どんまい！🐳`);
+      feedbackVoice = `残念！正解は${targetPref.name}だよ！`;
     }
 
     buttons[choiceIndex].classList.add('wrong');
@@ -1370,8 +1283,8 @@ function finishQuiz() {
   document.getElementById('quiz-result-score').innerText = scoreText;
 
   // Formulate success feedback message
-  let title = "たいへんよくできました！";
-  let message = "つぎは ぜんもんせいかい を めざして がんばろう！";
+  let title = "大変よくできました！";
+  let message = "次は[全問正解|ぜんもんせいかい]を目指してがんばろう！";
   let showMedal = false;
   let medalEmoji = "⭐";
 
@@ -1379,7 +1292,7 @@ function finishQuiz() {
 
   if (state.quizCorrectCount === state.quizQueue.length) {
     title = "🎉 パーフェクト！";
-    message = "すごい！キミは 完ぺき（かんぺき）な ちずマスターだ！";
+    message = "すごい！キミは完ぺきな地図マスターだ！";
     showMedal = true;
     
     // Unblock Medal Stamp rewards based on region
@@ -1398,11 +1311,11 @@ function finishQuiz() {
     };
     medalEmoji = medalEmojis[state.region] || "🏅";
   } else if (successRatio >= 0.8) {
-    title = "✨ おしい！あとすこし！";
-    message = "とっても すごいね！ あとちょっとで パーフェクト！";
+    title = "✨ おしい！あと少し！";
+    message = "とってもすごいね！あとちょっとでパーフェクト！";
   } else if (successRatio >= 0.5) {
     title = "👍 がんばったね！";
-    message = "ナイスファイト！たくさん くりかえし あそんで おぼえよう！";
+    message = "ナイスファイト！たくさんくり返し遊んで覚えよう！";
   }
 
   document.getElementById('quiz-result-title').innerHTML = getRubyHtml(title);
@@ -1413,16 +1326,16 @@ function finishQuiz() {
   let mascotEmotion = 'happy';
   
   if (state.quizCorrectCount === state.quizQueue.length) {
-    mascotText = "パーフェクト！すごい！キミは完ぺきなちずマスターだ！👑🐳✨";
+    mascotText = "パーフェクト！すごい！キミは完ぺきな地図マスターだ！👑🐳✨";
     mascotEmotion = 'success';
   } else if (successRatio >= 0.8) {
-    mascotText = "あとすこしでパーフェクト！とってもおしかったね！つぎもがんばろう！🐳✨";
+    mascotText = "あと少しでパーフェクト！とってもおしかったね！次もがんばろう！🐳✨";
     mascotEmotion = 'success';
   } else if (successRatio >= 0.5) {
-    mascotText = "半分（はんぶん）せいかい！がんばったね！なんどもあそんでおぼえよう！🐳👍";
+    mascotText = "半分[正解|せいかい]！がんばったね！何度も遊んで覚えよう！🐳👍";
     mascotEmotion = 'happy';
   } else {
-    mascotText = "どんまい！ぼくと いっしょに すこしずつ おぼえていこうね！🐳🌊";
+    mascotText = "どんまい！ぼくといっしょに少しずつ覚えていこうね！🐳🌊";
     mascotEmotion = 'sad';
   }
 
@@ -1437,7 +1350,7 @@ function finishQuiz() {
     triggerConfetti();
   } else {
     rewardEl.style.display = 'none';
-    VoiceSpeech.speak(`${state.quizQueue.length}問中、${state.quizCorrectCount}問せいかい！がんばったね！`);
+    VoiceSpeech.speak(`${state.quizQueue.length}問中、${state.quizCorrectCount}問正解！がんばったね！`);
   }
 
   // Update HighScore metrics (used for unlocking region medals on a perfect run)
@@ -1479,13 +1392,13 @@ function renderMainMenuStats() {
   cabinet.innerHTML = ''; // Reset
 
   const medalConfigs = [
-    { key: 'medal-all', name: 'ぜんこく', emoji: '👑' },
-    { key: 'medal-hokkaido-tohoku', name: 'ほっかいどう・とうほく', label: 'ほっかいどう・<br>とうほく', emoji: '🌸' },
-    { key: 'medal-kanto', name: 'かんとう', emoji: '⭐' },
-    { key: 'medal-chubu', name: 'ちゅうぶ', emoji: '🌳' },
-    { key: 'medal-kinki', name: 'かんさい', emoji: '🏯' },
-    { key: 'medal-chugoku-shikoku', name: 'ちゅうごく・しこく', label: 'ちゅうごく・<br>しこく', emoji: '🍊' },
-    { key: 'medal-kyushu-okinawa', name: 'きゅうしゅう・おきなわ', label: 'きゅうしゅう・<br>おきなわ', emoji: '🌺' }
+    { key: 'medal-all', name: '全国', emoji: '👑' },
+    { key: 'medal-hokkaido-tohoku', name: '北海道・東北', label: '北海道・<br>東北', emoji: '🌸' },
+    { key: 'medal-kanto', name: '関東', emoji: '⭐' },
+    { key: 'medal-chubu', name: '中部', emoji: '🌳' },
+    { key: 'medal-kinki', name: '関西', emoji: '🏯' },
+    { key: 'medal-chugoku-shikoku', name: '中国・四国', label: '中国・<br>四国', emoji: '🍊' },
+    { key: 'medal-kyushu-okinawa', name: '九州・沖縄', label: '九州・<br>沖縄', emoji: '🌺' }
   ];
 
   medalConfigs.forEach((cfg) => {
@@ -1495,7 +1408,7 @@ function renderMainMenuStats() {
     const item = document.createElement('div');
     item.className = 'medal-item';
     // Full explanation on hover (kept accessible, no longer overlapping visually)
-    item.title = isUnlocked ? `合格！「${cfg.name}」` : `${cfg.name} クイズを満点で解放！`;
+    item.title = isUnlocked ? `クリア！「${cfg.name}」` : `${cfg.name}のクイズで満点を取るともらえるよ！`;
 
     const medalEl = document.createElement('div');
     medalEl.className = `medal ${isUnlocked ? 'active' : ''}`;

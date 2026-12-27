@@ -1504,3 +1504,46 @@ rt {
   .control-btn .btn-text { font-size: 11px; }
   #info-prefecture-name { font-size: 23px; }
 }
+
+/* よみあげの声 */
+.voice-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 24px;
+  padding: 14px 18px;
+}
+.voice-panel label { font-weight: 700; font-size: 14px; }
+.voice-panel select {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-color);
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+}
+.voice-panel .control-btn { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 600px) {
+  .voice-panel { flex-direction: column; align-items: stretch; }
+  .voice-panel select { flex: none; width: 100%; }
+  .voice-panel .control-btn { align-self: center; }
+}
+
+/* 地図をクリックする前の案内：絵・吹き出し・見出しを中央にそろえる */
+.info-empty-state { padding: 40px 0; }
+.info-empty-state .mascot-img-wrapper { margin: 0 auto; }
+.info-empty-state .mascot-bubble {
+  width: 100%;
+  margin: 18px auto 0;
+  max-width: 400px;
+  padding: 14px 8px;
+  word-break: auto-phrase;   /* 対応ブラウザでは文節で改行する */
+}
+.info-empty-state h3 { margin: 22px 0 0; text-align: center; }
+
+/* ふりがなが漢字の幅をこえて、前後がすき間になるのを防ぐ */
+rt { font-size: 0.46em; letter-spacing: 0; }
